@@ -1,0 +1,12 @@
+[project]
+name = "tool-assigner"
+version = "0.1.0"
+description = "Rule-based cutting tool assignment for slots, pockets and holes"
+requires-python = ">=3.10"
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests"]

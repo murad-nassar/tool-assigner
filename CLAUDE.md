@@ -2,6 +2,11 @@
 
 Project design and rules: see `TOOL_ASSIGNER_OVERVIEW.md`.
 
+## Commands
+
+- Run: `.venv\Scripts\python -m tool_assigner` (writes to `outputs/`)
+- Test: `.venv\Scripts\python -m pytest`
+
 ## Repo rules
 
 - Keep the repo clean: no scratch, debug or output files. Write those to the

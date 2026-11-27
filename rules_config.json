@@ -1,0 +1,8 @@
+{
+  "units": "mm",
+  "hole": { "diameter_tolerance_mm": 0.05 },
+  "pocket": { "corner_ratio_max": 0.9, "stepover": 0.5, "min_radial_passes": 3 },
+  "slot": { "max_width_ratio": 0.8 },
+  "penalties": { "corner_tight": 0.3, "few_radial_passes": 0.5 },
+  "optimizer": { "score_tolerance": 0.05 }
+}

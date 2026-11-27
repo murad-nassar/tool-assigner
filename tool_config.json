@@ -1,0 +1,13 @@
+{
+  "tools": [
+    {"id": "EM4",  "type": "endmill", "diameter": 4},
+    {"id": "EM6",  "type": "endmill", "diameter": 6},
+    {"id": "EM10", "type": "endmill", "diameter": 10},
+    {"id": "EM16", "type": "endmill", "diameter": 16},
+    {"id": "DR3",  "type": "drill",   "diameter": 3},
+    {"id": "DR5",  "type": "drill",   "diameter": 5},
+    {"id": "DR8",  "type": "drill",   "diameter": 8},
+    {"id": "DR10", "type": "drill",   "diameter": 10},
+    {"id": "DR12", "type": "drill",   "diameter": 12}
+  ]
+}

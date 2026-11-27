@@ -1,0 +1,176 @@
+{
+  "timestamp": "2026-08-24T16:49:31.229357",
+  "source_stock": {
+    "num_blocks": 2,
+    "block_dimensions": [
+      [
+        58.755,
+        54.006,
+        103.921
+      ],
+      [
+        167.429,
+        94.941,
+        95.179
+      ]
+    ],
+    "block_positions": [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        -166.929,
+        -30.226,
+        0.0
+      ]
+    ],
+    "volume_mm3": 1840139.088
+  },
+  "feature_counts": {
+    "hole": 2,
+    "pocket": 4,
+    "slot": 4
+  },
+  "features": [
+    {
+      "type": "hole",
+      "face_index": 9,
+      "center": [
+        -7.578,
+        49.354,
+        95.179
+      ],
+      "diameter": 9.287,
+      "depth": 15.08,
+      "through": false
+    },
+    {
+      "type": "hole",
+      "face_index": 9,
+      "center": [
+        -147.078,
+        42.043,
+        95.179
+      ],
+      "diameter": 9.292,
+      "depth": 12.823,
+      "through": false
+    },
+    {
+      "type": "pocket",
+      "face_index": 9,
+      "center": [
+        -73.936,
+        -18.912,
+        95.179
+      ],
+      "length": 40.093,
+      "width": 9.747,
+      "depth": 9.111,
+      "corner_radius": 5.306,
+      "rotation_rad": 0.318053
+    },
+    {
+      "type": "pocket",
+      "face_index": 9,
+      "center": [
+        -153.054,
+        20.959,
+        95.179
+      ],
+      "length": 21.889,
+      "width": 20.13,
+      "depth": 8.676,
+      "corner_radius": 4.507,
+      "rotation_rad": 2.604764
+    },
+    {
+      "type": "pocket",
+      "face_index": 10,
+      "center": [
+        26.739,
+        30.979,
+        103.921
+      ],
+      "length": 44.713,
+      "width": 23.129,
+      "depth": 6.856,
+      "corner_radius": 3.923,
+      "rotation_rad": 2.667207
+    },
+    {
+      "type": "pocket",
+      "face_index": 9,
+      "center": [
+        -100.617,
+        27.356,
+        95.179
+      ],
+      "length": 42.33,
+      "width": 20.335,
+      "depth": 10.533,
+      "corner_radius": 3.932,
+      "rotation_rad": 1.217647
+    },
+    {
+      "type": "slot",
+      "face_index": 9,
+      "center": [
+        -56.609,
+        48.483,
+        95.179
+      ],
+      "length": 53.111,
+      "width": 10.075,
+      "depth": 6.028,
+      "rotation_rad": 3.119823,
+      "capped": true
+    },
+    {
+      "type": "slot",
+      "face_index": 9,
+      "center": [
+        -49.931,
+        35.718,
+        95.179
+      ],
+      "length": 58.705,
+      "width": 1.681,
+      "depth": 4.524,
+      "rotation_rad": 3.055787,
+      "capped": false
+    },
+    {
+      "type": "slot",
+      "face_index": 9,
+      "center": [
+        -119.486,
+        38.814,
+        95.179
+      ],
+      "length": 22.382,
+      "width": 11.22,
+      "depth": 6.55,
+      "rotation_rad": 1.768725,
+      "capped": false
+    },
+    {
+      "type": "slot",
+      "face_index": 9,
+      "center": [
+        -133.125,
+        -9.489,
+        95.179
+      ],
+      "length": 50.424,
+      "width": 2.927,
+      "depth": 4.48,
+      "rotation_rad": 6.091455,
+      "capped": true
+    }
+  ],
+  "volume_mm3": 1809436.213,
+  "output_file": "featured_stock.step"
+}

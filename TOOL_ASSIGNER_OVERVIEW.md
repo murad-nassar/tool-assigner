@@ -15,7 +15,7 @@ The system starts with simple logic and grows step by step. Rules that are plann
 - **Feature types:** slots, pockets and holes only.
 - **Tool types:** end mills and drills only.
 - **One tool per feature.** No finishing passes and no multi-tool operations.
-- **Machine context:** 3-axis milling. Features are machined from a single direction given in the metadata.
+- **Machine context:** 3-axis milling. Each feature is assumed to be cut straight down from the face it sits on. The metadata gives only a face index, not a direction, so setups are not checked (see [Future considerations](#setups-and-approach-direction)).
 - Anything outside this scope (other feature types, tools the library doesn't have) is reported as unsupported. The system never guesses.
 
 ## Inputs
@@ -156,6 +156,10 @@ Planned rules that are not built yet, kept here so the system can grow step by s
 - **Blind flat-bottom holes:** a drill leaves a cone at the bottom. If the feature needs a flat bottom, add a flat end mill finishing step.
 - **No matching drill:** if no drill fits and the hole is big enough, use helical interpolation with an end mill (tool diameter about 50 to 80% of the hole diameter). Otherwise, drill a pilot hole and open it up. Report it if neither is possible.
 - **Tight tolerances:** if the tolerance is tighter than drilling can hold and there is no reamer in the library, drill undersized and finish with an end mill, or report a warning.
+
+### Setups and approach direction
+
+- **Flipping or re-clamping:** a 3-axis tool only cuts straight down, so features on different sides of the part need the part flipped or re-clamped (a new setup). Once each face's direction is known, group features by setup, reduce tool changes per setup in the part-level pass, and check tool reach from that side. Today `face_index` is only a number with no direction, so this can't be done yet.
 
 ### Input checks
 

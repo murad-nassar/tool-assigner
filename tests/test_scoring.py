@@ -69,7 +69,7 @@ def test_missing_tool_type_is_reported():
 
 
 def test_unsupported_feature_is_reported():
-    f = UnsupportedFeature(id="chamfer_1", center=(0, 0, 0), face_index=1, raw_type="chamfer")
+    f = UnsupportedFeature(id=0, center=(0, 0, 0), face_index=1, raw_type="chamfer")
     a = assign_feature(f, LIBRARY, R)
     assert a.status == "unsupported"
     assert "chamfer" in a.errors[0]

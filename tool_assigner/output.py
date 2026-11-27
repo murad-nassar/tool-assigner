@@ -71,10 +71,11 @@ def format_summary(report: dict[str, Any]) -> str:
 
     for f in report["features"]:
         lines.append("")
+        head = f"feature {f['id']} ({f['type']})"
         if f["tool"]:
-            lines.append(f"{f['id']} ({f['type']}) -> {f['tool']}  score {f['score']:.3f}")
+            lines.append(f"{head} -> {f['tool']}  score {f['score']:.3f}")
         else:
-            lines.append(f"{f['id']} ({f['type']}) -> {f['status'].upper()}")
+            lines.append(f"{head} -> {f['status'].upper()}")
         if f["values"]:
             lines.append("  values: " + ", ".join(f"{k} {v:g}" for k, v in f["values"].items()))
         lines += [f"  passed: {m}" for m in f["passed_rules"]]

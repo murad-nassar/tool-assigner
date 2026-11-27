@@ -50,7 +50,7 @@ def assign_feature(feature: Feature, tools: list[Tool], rules: Rules) -> Assignm
     if isinstance(feature, UnsupportedFeature):
         a.errors.append(f"unsupported feature type {feature.raw_type!r}; "
                         "only holes, pockets and slots are handled")
-        logger.warning("%s: %s", feature.id, a.errors[-1])
+        logger.warning("feature %s: %s", feature.id, a.errors[-1])
         return a
 
     tool_type = TOOL_TYPE_FOR[feature.type]
@@ -61,7 +61,7 @@ def assign_feature(feature: Feature, tools: list[Tool], rules: Rules) -> Assignm
     a.notes.append(f"considered {label} only: {', '.join(t.id for t in pool) or 'none'}")
     if not pool:
         a.errors.append(f"no {label} in the tool library")
-        logger.warning("%s: %s", feature.id, a.errors[-1])
+        logger.warning("feature %s: %s", feature.id, a.errors[-1])
         return a
 
     for tool in pool:
@@ -76,7 +76,7 @@ def assign_feature(feature: Feature, tools: list[Tool], rules: Rules) -> Assignm
     else:
         a.errors.append("no tool in the library can machine this feature; "
                         "every candidate failed a hard rule")
-        logger.warning("%s: %s", feature.id, a.errors[-1])
+        logger.warning("feature %s: %s", feature.id, a.errors[-1])
     return a
 
 

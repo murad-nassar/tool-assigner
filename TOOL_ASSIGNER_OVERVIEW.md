@@ -28,7 +28,7 @@ Describes the solid model and its features. An example file is in the repo and i
 - Hole: center, face index, diameter, depth, through.
 - Pocket: center, face index, length, width, depth, corner radius, rotation.
 - Slot: center, face index, length, width, depth, rotation, capped.
-- Features have no ID. The system numbers them in file order (`hole_1`, `pocket_1`, ...).
+- Features have no ID. The system uses each feature's zero-based position in the `features` list as its ID, so ID 3 is `features[3]`.
 
 ### 2. `tool_config.json` (tool library)
 

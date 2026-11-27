@@ -41,9 +41,12 @@ class Tool:
 
 @dataclass
 class Feature:
-    """Fields every feature in metadata.json has."""
+    """Fields every feature in metadata.json has.
 
-    id: str
+    ``id`` is the feature's zero-based position in metadata.json's features list.
+    """
+
+    id: int
     center: tuple[float, ...]
     face_index: int
     type: ClassVar[str] = "feature"

@@ -12,17 +12,18 @@ from tool_assigner.scoring import assign_part
 
 ROOT = Path(__file__).resolve().parents[1]
 
+# Feature ID = zero-based position in metadata.json's features list.
 EXPECTED = {
-    "hole_1": None,     # 9.287: no drill within +/-0.05
-    "hole_2": None,     # 9.292: no drill within +/-0.05
-    "pocket_1": "EM6",
-    "pocket_2": "EM6",
-    "pocket_3": "EM6",
-    "pocket_4": "EM6",
-    "slot_1": "EM6",
-    "slot_2": None,     # 1.681 wide: every end mill is over 80% of the width
-    "slot_3": "EM6",
-    "slot_4": None,     # 2.927 wide: same
+    0: None,      # hole, 9.287: no drill within +/-0.05
+    1: None,      # hole, 9.292: no drill within +/-0.05
+    2: "EM6",     # pocket
+    3: "EM6",     # pocket
+    4: "EM6",     # pocket
+    5: "EM6",     # pocket
+    6: "EM6",     # slot
+    7: None,      # slot, 1.681 wide: every end mill is over 80% of the width
+    8: "EM6",     # slot
+    9: None,      # slot, 2.927 wide: same
 }
 
 
@@ -47,6 +48,14 @@ def test_example_uses_one_tool(report):
     assert report["counts"] == {"assigned": 6, "unmachinable": 4, "unsupported": 0}
 
 
+def test_ids_point_back_to_metadata_positions(report):
+    metadata = json.loads((ROOT / "metadata.json").read_text(encoding="utf-8"))
+    assert [f["id"] for f in report["features"]] == list(range(len(metadata["features"])))
+    for f in report["features"]:
+        assert isinstance(f["id"], int)
+        assert metadata["features"][f["id"]]["type"] == f["type"]
+
+
 def test_every_feature_explains_its_result(report):
     for f in report["features"]:
         if f["tool"]:
@@ -59,14 +68,14 @@ def test_every_feature_explains_its_result(report):
 
 
 def test_pockets_record_corner_values(report):
-    p1 = _features(report)["pocket_1"]
+    p1 = _features(report)[2]  # first pocket
     assert p1["values"]["corner_radius"] == 5.306
     assert p1["values"]["tool_radius"] == 3.0
     assert p1["values"]["radial_passes"] == 3
 
 
 def test_old_undersized_drill_choice_is_rejected(report):
-    rejected = {r["tool"]: r["reasons"] for r in _features(report)["hole_1"]["rejected_tools"]}
+    rejected = {r["tool"]: r["reasons"] for r in _features(report)[0]["rejected_tools"]}
     assert "DR8" in rejected
 
 
@@ -74,7 +83,7 @@ def test_report_is_json_and_summary_lists_every_feature(report):
     json.dumps(report)
     text = format_summary(report)
     for fid in EXPECTED:
-        assert fid in text
+        assert f"feature {fid} (" in text
 
 
 def test_cli_writes_outputs(tmp_path, capsys):

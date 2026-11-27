@@ -62,29 +62,26 @@ def load_rules(path: str | Path) -> Rules:
 # ----------------------------------------------------------------------
 
 def parse_metadata(data: dict[str, Any], units: str) -> Part:
-    """Parse features. metadata.json has no units or IDs, so both come from defaults."""
+    """Parse features. metadata.json has no units or IDs: units come from config,
+    and each feature's ID is its zero-based position in the features list."""
     scale = UNIT_TO_MM[units]
     notes = [
         f"metadata.json has no units; using config units '{units}'",
-        "metadata.json has no feature IDs; IDs are numbered per type in file order",
+        "metadata.json has no feature IDs; each ID is the feature's zero-based "
+        "position in the features list",
     ]
     for note in notes:
         logger.info(note)
 
-    counters: dict[str, int] = {}
-    features: list[Feature] = []
-    for raw in data.get("features", []):
-        ftype = str(raw.get("type", "unknown"))
-        counters[ftype] = counters.get(ftype, 0) + 1
-        fid = f"{ftype}_{counters[ftype]}"
-        features.append(_parse_feature(raw, ftype, fid, scale))
+    features = [_parse_feature(raw, str(raw.get("type", "unknown")), fid, scale)
+                for fid, raw in enumerate(data.get("features", []))]
     return Part(features=features, units="mm", notes=notes)
 
 
-def _parse_feature(raw: dict[str, Any], ftype: str, fid: str, scale: float) -> Feature:
+def _parse_feature(raw: dict[str, Any], ftype: str, fid: int, scale: float) -> Feature:
     def num(key: str) -> float:
         if key not in raw:
-            raise ValueError(f"{fid}: metadata.json feature is missing '{key}'")
+            raise ValueError(f"feature {fid}: metadata.json feature is missing '{key}'")
         return float(raw[key]) * scale
 
     center = tuple(float(v) * scale for v in raw.get("center", (0.0, 0.0, 0.0)))

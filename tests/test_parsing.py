@@ -17,11 +17,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_example_metadata_parses_all_features_in_order():
     part = load_metadata(ROOT / "metadata.json", "mm")
-    assert [f.id for f in part.features] == [
-        "hole_1", "hole_2",
-        "pocket_1", "pocket_2", "pocket_3", "pocket_4",
-        "slot_1", "slot_2", "slot_3", "slot_4",
-    ]
+    assert [f.id for f in part.features] == list(range(10))
+    assert [f.type for f in part.features] == ["hole"] * 2 + ["pocket"] * 4 + ["slot"] * 4
     assert part.units == "mm"
 
 
@@ -29,16 +26,16 @@ def test_example_feature_fields():
     part = load_metadata(ROOT / "metadata.json", "mm")
     by_id = {f.id: f for f in part.features}
 
-    h = by_id["hole_1"]
+    h = by_id[0]  # first hole
     assert isinstance(h, Hole)
     assert (h.diameter, h.depth, h.through) == (9.287, 15.08, False)
 
-    p = by_id["pocket_1"]
+    p = by_id[2]  # first pocket
     assert isinstance(p, Pocket)
     assert (p.length, p.width, p.depth, p.corner_radius) == (40.093, 9.747, 9.111, 5.306)
     assert p.narrow_side == 9.747
 
-    s = by_id["slot_2"]
+    s = by_id[7]  # second slot
     assert isinstance(s, Slot)
     assert (s.width, s.capped) == (1.681, False)
 
@@ -50,7 +47,7 @@ def test_missing_units_and_ids_are_logged_as_notes():
     assert "no feature IDs" in text
 
 
-def test_ids_are_numbered_per_type():
+def test_ids_are_zero_based_positions_across_all_types():
     data = {"features": [
         {"type": "slot", "center": [0, 0, 0], "face_index": 1, "length": 10,
          "width": 5, "depth": 1, "rotation_rad": 0, "capped": True},
@@ -59,7 +56,7 @@ def test_ids_are_numbered_per_type():
         {"type": "slot", "center": [0, 0, 0], "face_index": 1, "length": 10,
          "width": 5, "depth": 1, "rotation_rad": 0, "capped": False},
     ]}
-    assert [f.id for f in parse_metadata(data, "mm").features] == ["slot_1", "hole_1", "slot_2"]
+    assert [f.id for f in parse_metadata(data, "mm").features] == [0, 1, 2]
 
 
 def test_unsupported_feature_type_is_kept_not_guessed():
@@ -71,7 +68,7 @@ def test_unsupported_feature_type_is_kept_not_guessed():
 
 def test_missing_feature_field_is_reported_by_name():
     data = {"features": [{"type": "hole", "center": [0, 0, 0], "face_index": 1, "depth": 3}]}
-    with pytest.raises(ValueError, match="hole_1.*diameter"):
+    with pytest.raises(ValueError, match="feature 0: .*diameter"):
         parse_metadata(data, "mm")
 
 

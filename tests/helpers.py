@@ -38,18 +38,18 @@ LIBRARY = [endmill(4), endmill(6), endmill(10), endmill(16),
 
 
 def pocket(width: float, corner_radius: float, length: float | None = None,
-           id: str = "pocket_1") -> Pocket:
+           id: int = 0) -> Pocket:
     return Pocket(id=id, center=(0.0, 0.0, 0.0), face_index=0,
                   length=length if length is not None else width * 2, width=width,
                   depth=5.0, corner_radius=corner_radius, rotation_rad=0.0)
 
 
-def slot(width: float, id: str = "slot_1") -> Slot:
+def slot(width: float, id: int = 0) -> Slot:
     return Slot(id=id, center=(0.0, 0.0, 0.0), face_index=0, length=50.0,
                 width=width, depth=5.0, rotation_rad=0.0, capped=True)
 
 
-def hole(diameter: float, id: str = "hole_1") -> Hole:
+def hole(diameter: float, id: int = 0) -> Hole:
     return Hole(id=id, center=(0.0, 0.0, 0.0), face_index=0,
                 diameter=diameter, depth=10.0, through=False)
 

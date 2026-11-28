@@ -35,3 +35,6 @@ desktop.ini
 
 # Generated outputs
 outputs/
+
+# Copyrighted ISO standards (local reference only)
+tool_library/reference/

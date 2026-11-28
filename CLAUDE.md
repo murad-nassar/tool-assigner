@@ -7,6 +7,18 @@ Project design and rules: see `TOOL_ASSIGNER_OVERVIEW.md`.
 - Run: `.venv\Scripts\python -m tool_assigner` (writes to `outputs/`)
 - Test: `.venv\Scripts\python -m pytest`
 
+## Tool library data
+
+- `tool_library/reference/` holds the ISO standards as PDFs (ISO 10911:2017,
+  ISO 235:2016). They are read-only: never edit, move, rename or commit them.
+  The folder is gitignored.
+- The PDFs are not the source of truth. They are partial previews and not
+  fully readable.
+- The source of truth for tool data is `tool_library/endmills_iso10911.md`
+  and `tool_library/drills_iso235.md`. Their content was checked manually
+  against the standards. Build and change tool data from these files, not
+  from the PDFs.
+
 ## Repo rules
 
 - Keep the repo clean: no scratch, debug or output files. Write those to the

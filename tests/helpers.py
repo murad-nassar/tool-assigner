@@ -6,7 +6,14 @@ config doesn't break unit tests. Only the end-to-end tests read the real files.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from tool_assigner.models import Hole, Pocket, Rules, Slot, Tool
+
+ROOT = Path(__file__).resolve().parents[1]
+EXAMPLE_METADATA = ROOT / "examples" / "metadata.json"
+TOOL_LIBRARY = ROOT / "tool_library" / "tool_config.json"
+RULES_CONFIG = ROOT / "config" / "rules_config.json"
 
 DEFAULT_RULES = dict(
     units="mm",

@@ -1,16 +1,15 @@
 """Run the whole pipeline on the example metadata.json and tool_config.json."""
 
 import json
-from pathlib import Path
 
 import pytest
+from helpers import EXAMPLE_METADATA, RULES_CONFIG, TOOL_LIBRARY
 
 from tool_assigner.__main__ import main
 from tool_assigner.output import build_report, format_summary
 from tool_assigner.parsing import load_metadata, load_rules, load_tools
 from tool_assigner.scoring import assign_part
 
-ROOT = Path(__file__).resolve().parents[1]
 
 # Feature ID = zero-based position in metadata.json's features list.
 EXPECTED = {
@@ -29,9 +28,9 @@ EXPECTED = {
 
 @pytest.fixture(scope="module")
 def report():
-    rules = load_rules(ROOT / "rules_config.json")
-    part = load_metadata(ROOT / "metadata.json", rules.units)
-    tools = load_tools(ROOT / "tool_config.json", rules.units)
+    rules = load_rules(RULES_CONFIG)
+    part = load_metadata(EXAMPLE_METADATA, rules.units)
+    tools = load_tools(TOOL_LIBRARY, rules.units)
     return build_report(part, assign_part(part, tools, rules))
 
 
@@ -49,7 +48,7 @@ def test_example_uses_one_tool(report):
 
 
 def test_ids_point_back_to_metadata_positions(report):
-    metadata = json.loads((ROOT / "metadata.json").read_text(encoding="utf-8"))
+    metadata = json.loads(EXAMPLE_METADATA.read_text(encoding="utf-8"))
     assert [f["id"] for f in report["features"]] == list(range(len(metadata["features"])))
     for f in report["features"]:
         assert isinstance(f["id"], int)
@@ -88,9 +87,9 @@ def test_report_is_json_and_summary_lists_every_feature(report):
 
 def test_cli_writes_outputs(tmp_path, capsys):
     code = main([
-        "--metadata", str(ROOT / "metadata.json"),
-        "--tools", str(ROOT / "tool_config.json"),
-        "--rules", str(ROOT / "rules_config.json"),
+        "--metadata", str(EXAMPLE_METADATA),
+        "--tools", str(TOOL_LIBRARY),
+        "--rules", str(RULES_CONFIG),
         "--out", str(tmp_path),
         "--quiet",
     ])

@@ -24,7 +24,10 @@ Project design and rules: see `TOOL_ASSIGNER_OVERVIEW.md`.
 - Keep the repo clean: no scratch, debug or output files. Write those to the
   gitignored `outputs/` folder or a temp folder.
 - Code goes in a package folder; tests go in `tests/`.
-  `tool_selector.py` at the root is legacy reference code, not part of the package.
+  `legacy/tool_selector.py` is old reference code, not part of the package.
+- Folders: `config/` (rules config), `examples/` (example part metadata),
+  `tool_library/` (tool library, its ISO source docs and reference PDFs),
+  `legacy/` (old code).
 - Check `git status` before every commit.
 - Commit by logical change, not by file: related changes (including
   small setup work) go in one commit. Split only when changes are unrelated.

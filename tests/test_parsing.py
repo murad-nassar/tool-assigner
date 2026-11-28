@@ -1,6 +1,6 @@
-from pathlib import Path
 
 import pytest
+from helpers import EXAMPLE_METADATA, RULES_CONFIG, TOOL_LIBRARY
 
 from tool_assigner.models import Hole, Pocket, Slot, UnsupportedFeature
 from tool_assigner.parsing import (
@@ -12,18 +12,16 @@ from tool_assigner.parsing import (
     parse_tools,
 )
 
-ROOT = Path(__file__).resolve().parents[1]
-
 
 def test_example_metadata_parses_all_features_in_order():
-    part = load_metadata(ROOT / "metadata.json", "mm")
+    part = load_metadata(EXAMPLE_METADATA, "mm")
     assert [f.id for f in part.features] == list(range(10))
     assert [f.type for f in part.features] == ["hole"] * 2 + ["pocket"] * 4 + ["slot"] * 4
     assert part.units == "mm"
 
 
 def test_example_feature_fields():
-    part = load_metadata(ROOT / "metadata.json", "mm")
+    part = load_metadata(EXAMPLE_METADATA, "mm")
     by_id = {f.id: f for f in part.features}
 
     h = by_id[0]  # first hole
@@ -41,7 +39,7 @@ def test_example_feature_fields():
 
 
 def test_missing_units_and_ids_are_logged_as_notes():
-    part = load_metadata(ROOT / "metadata.json", "mm")
+    part = load_metadata(EXAMPLE_METADATA, "mm")
     text = " ".join(part.notes)
     assert "no units" in text
     assert "no feature IDs" in text
@@ -84,7 +82,7 @@ def test_inch_units_are_converted_to_mm():
 
 
 def test_example_tool_library_parses():
-    tools = load_tools(ROOT / "tool_config.json", "mm")
+    tools = load_tools(TOOL_LIBRARY, "mm")
     assert len(tools) == 9
     assert [t.id for t in tools if t.type == "endmill"] == ["EM4", "EM6", "EM10", "EM16"]
     assert [t.diameter for t in tools if t.type == "drill"] == [3, 5, 8, 10, 12]
@@ -105,7 +103,7 @@ def test_duplicate_tool_ids_are_rejected():
 
 
 def test_example_rules_config_loads():
-    r = load_rules(ROOT / "rules_config.json")
+    r = load_rules(RULES_CONFIG)
     assert r.units == "mm"
     assert r.slot_max_width_ratio == 0.8
     assert r.pocket_min_radial_passes == 3

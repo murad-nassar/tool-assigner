@@ -22,7 +22,7 @@ The system starts with simple logic and grows step by step. Rules that are plann
 
 ### 1. `metadata.json` (part and feature description)
 
-Describes the solid model and its features. An example file is in the repo and is the source of truth for the format. **Its structure is fixed: the system uses only the fields it has.** Read it before writing any parsing code.
+Describes the solid model and its features. An example is in `examples/metadata.json` and is the source of truth for the format. **Its structure is fixed: the system uses only the fields it has.** Read it before writing any parsing code.
 
 - Part level: timestamp, source stock (number of blocks, block dimensions and positions, volume), feature counts, volume, output file. There are no units or material; units default to mm.
 - Hole: center, face index, diameter, depth, through.
@@ -32,12 +32,12 @@ Describes the solid model and its features. An example file is in the repo and i
 
 ### 2. `tool_config.json` (tool library)
 
-Lists the tools available and their specifications. Today each tool has only `id`, `type` and `diameter`. The library will grow; any extra fields are kept for future rules. Typical fields to add later:
+Lists the tools available and their specifications. It lives in `tool_library/tool_config.json`, next to the ISO source docs the library will be built from. Today each tool has only `id`, `type` and `diameter`. The library will grow; any extra fields are kept for future rules. Typical fields to add later:
 
 - **End mills:** diameter, flute length, overall length or reach, number of flutes, end type (flat, ball, bull nose with corner radius), whether it is center cutting, tool material and coating.
 - **Drills:** diameter, flute length, point angle, type (twist drill, spot drill, center drill), tool material and coating.
 
-### 3. `tool_selector.py` (reference only)
+### 3. `legacy/tool_selector.py` (reference only)
 
 An older implementation built for the same purpose. Use it to understand intent and the expected shape of the output. **The new system doesn't need to follow its structure or logic.** Reuse ideas where they're sound and replace them where they aren't.
 
@@ -66,7 +66,7 @@ After that, do a **part-level pass**: where two tools score about the same, pref
 
 ## Machining best-practice rules
 
-These are the rules the system applies today. **All numeric thresholds must live in a config file (`rules_config.json`), not hard-coded**, so they can be tuned for different materials and machines. The values below are reasonable starting defaults.
+These are the rules the system applies today. **All numeric thresholds must live in a config file (`config/rules_config.json`), not hard-coded**, so they can be tuned for different materials and machines. The values below are reasonable starting defaults.
 
 ### General (all features)
 
@@ -105,7 +105,7 @@ A tool can't make an internal corner smaller than its own radius, so ignoring th
 
 ## Getting started (for Claude Code)
 
-1. Read `metadata.json`, `tool_config.json` and `tool_selector.py` to learn the real data formats and the old output style.
+1. Read `examples/metadata.json`, `tool_library/tool_config.json` and `legacy/tool_selector.py` to learn the real data formats and the old output style.
 2. Write down any gaps between these files and this document (missing fields, different names) and ask before assuming.
 3. Propose the module layout and the rules config format before implementing.
 4. Build feasibility checks first, then best-practice rules, then scoring, then the part-level tool-change optimization.

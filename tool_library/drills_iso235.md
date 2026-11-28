@@ -189,7 +189,7 @@ Plain fields without an ISO code: `id`, `type`, `drill_type`, `series`, `standar
 | Point angle | 118° by default (configurable) | Not set by the standard. 118° is the common value for HSS twist drills. |
 | Drill type | `drill_type: "twist"` | All ISO 235 drills are twist drills. |
 | Diameter | Use nominal | Safe: the real drill is never larger (h8). |
-| Flute length | Store the nominal `l1` from the range table | Because of Table 3 Note 1, a real drill can be slightly shorter, down to the next lower range's value. Reach checks should keep a clearance margin, not rely on the exact nominal value. |
+| Lengths (`LCF`, `OAL`) | Store the nominal values from the range table | Kept for future rules only: drill selection uses the diameter alone. Because of Table 3 Note 1, a real drill can be slightly shorter, down to the next lower range's value, so a future reach rule must allow for that (see Future considerations in the overview). |
 
 ### 4.3 Tool IDs
 

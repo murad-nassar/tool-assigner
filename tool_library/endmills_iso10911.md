@@ -99,15 +99,14 @@ Things to know when reading the table:
 | `ZEFP` | Number of flutes | ISO 13399 symbol, not in ISO 10911 |
 | `RE` | Corner radius | ISO 13399 symbol, not in ISO 10911 |
 
-Plain fields without an ISO code: `id`, `type`, `end_type`, `series`, `center_cutting`, `standard`.
+Plain fields without an ISO code: `id`, `type`, `end_type`, `series`, `standard`.
 
 ### 3.2 Assumptions and defaults
 
 | Item | Value | Why |
 |---|---|---|
 | End shape | `end_type: "flat"`, `RE: 0` | The standard doesn't define it, and Figure 1 shows a square end. |
-| Centre cutting, 2 flutes | `true` | Required by clause 5. |
-| Centre cutting, 3 or 4 flutes | `false` by default (configurable) | The standard says "may". Assuming `false` is the safe choice: the assigner never plans a plunge the tool might not be able to make. If your actual tools are centre cutting, set the default to `true`. |
+| Centre cutting | Not stored | Out of scope for now. See Future considerations in the overview. |
 | Use nominal values | Yes | Safe for fit and reach checks: the real diameter is never larger and the real flute length never shorter. For L/D checks the real tool can be up to 2 mm longer, which is a small effect. |
 | Flute counts | 2, 3 and 4 | "2 or 3 cutting edges" share one `l2` column, 4 uses its own. |
 
@@ -133,8 +132,7 @@ For each row, series and flute count:
 
 1. Skip variants marked `-`.
 2. Use the "2 or 3" `l2` column for 2 and 3 flutes, and the "4" column for 4 flutes.
-3. Set `center_cutting` from section 3.2.
-4. Set `end_type: "flat"`, `RE: 0`, `standard: "ISO 10911:2017"`.
+3. Set `end_type: "flat"`, `RE: 0`, `standard: "ISO 10911:2017"`.
 
 Example entry:
 
@@ -150,7 +148,6 @@ Example entry:
   "APMX": 14.0,
   "RE": 0.0,
   "ZEFP": 4,
-  "center_cutting": false,
   "standard": "ISO 10911:2017"
 }
 ```

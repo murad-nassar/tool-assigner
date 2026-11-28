@@ -140,7 +140,7 @@ Planned rules that are not built yet, kept here so the system can grow step by s
 
 - **Stepover strategy:** 40 to 60% of diameter for conventional roughing, and 10 to 25% for high-efficiency (adaptive) roughing. Make the strategy configurable.
 - **Depth steps:** axial depth per step is limited (for example, up to 1x D for conventional roughing, more for adaptive with light stepover). Deep pockets need several step-downs. Report the number of steps and the axial depth per step.
-- **Entry:** closed pockets need a center-cutting tool or a ramp or helical entry. If helical, the pocket must be big enough to fit the helix diameter. Needs a center-cutting field in the library.
+- **Entry:** closed pockets need a center-cutting tool or a ramp or helical entry. If helical, the pocket must be big enough to fit the helix diameter. Needs a center-cutting field, which the library doesn't store yet. ISO 10911 only requires 2-flute end mills to be center cutting, so default 3 or more flutes to false.
 - **Roughing and finishing:** if the corner rule forces a small tool but the pocket is large, rough with a larger tool and finish with the smaller one.
 
 ### Slots
@@ -152,7 +152,7 @@ Planned rules that are not built yet, kept here so the system can grow step by s
 
 - **Spot drilling:** if the library has a spot or center drill, add it before drilling to keep the hole position accurate.
 - **Depth vs diameter:** depths up to about 3 to 5x D can be drilled normally. From 5x D to 10x D, flag for peck drilling. Above that, flag as deep-hole drilling, which needs special tools.
-- **Drill length:** flute length must cover the hole depth plus the drill point length (from the point angle) plus a breakthrough allowance for through holes.
+- **Drill length:** flute length must cover the hole depth plus the drill point length (from the point angle) plus a breakthrough allowance for through holes. ISO 235 (Table 3, Note 1) lets a real drill's flute be shorter than the table value, down to the value of the next smaller diameter range, so use that as the guaranteed minimum. The library already stores drill lengths for this.
 - **Blind flat-bottom holes:** a drill leaves a cone at the bottom. If the feature needs a flat bottom, add a flat end mill finishing step.
 - **No matching drill:** if no drill fits and the hole is big enough, use helical interpolation with an end mill (tool diameter about 50 to 80% of the hole diameter). Otherwise, drill a pilot hole and open it up. Report it if neither is possible.
 - **Tight tolerances:** if the tolerance is tighter than drilling can hold and there is no reamer in the library, drill undersized and finish with an end mill, or report a warning.

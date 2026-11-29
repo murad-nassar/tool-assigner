@@ -12,7 +12,7 @@ design: inputs, outputs, the rules applied today and future considerations.
 python -m tool_assigner
 ```
 
-Reads `examples/metadata.json`, `tool_library/tool_config.json` and
+Reads `examples/metadata.json`, `tool_library/iso_tools.json` and
 `config/rules_config.json`, and writes `outputs/assignments.json` and
 `outputs/summary.txt`. Use `--metadata`, `--tools`, `--rules` and `--out` to
 point at other files, and `--quiet` to log only warnings and errors.
@@ -39,7 +39,7 @@ python -m venv .venv
 - `tests/`: unit and end-to-end tests
 - `config/rules_config.json`: rule thresholds and scoring weights
 - `examples/metadata.json`: example part and feature description (fixed format)
-- `tool_library/`: the tool library (`tool_config.json`), the generated ISO
-  library (`iso_tools.json`), its data tables and ISO source docs; see
+- `tool_library/`: the tool library (`iso_tools.json`, generated), its build
+  config, data tables and ISO source docs; see
   [tool_library/README.md](tool_library/README.md)
 - `legacy/tool_selector.py`: older implementation, kept for reference only

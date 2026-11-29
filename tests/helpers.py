@@ -12,15 +12,14 @@ from tool_assigner.models import Hole, Pocket, Rules, Slot, Tool
 
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLE_METADATA = ROOT / "examples" / "metadata.json"
-TOOL_LIBRARY = ROOT / "tool_library" / "tool_config.json"
+TOOL_LIBRARY = ROOT / "tool_library" / "iso_tools.json"
 RULES_CONFIG = ROOT / "config" / "rules_config.json"
 
-# ISO tool library: md source docs, CSV copies of their tables, build config, output.
+# How the tool library is built: md source docs, CSV copies of their tables, build config.
 ENDMILLS_DOC = ROOT / "tool_library" / "endmills_iso10911.md"
 DRILLS_DOC = ROOT / "tool_library" / "drills_iso235.md"
 ISO_DATA = ROOT / "tool_library" / "data"
 BUILD_CONFIG = ROOT / "tool_library" / "build_config.json"
-ISO_LIBRARY = ROOT / "tool_library" / "iso_tools.json"
 
 DEFAULT_RULES = dict(
     units="mm",
@@ -39,12 +38,18 @@ def rules(**overrides) -> Rules:
     return Rules(**{**DEFAULT_RULES, **overrides})
 
 
-def endmill(d: float, id: str | None = None) -> Tool:
-    return Tool(id=id or f"EM{d:g}", type="endmill", diameter=float(d))
+def endmill(d: float, id: str | None = None, **fields) -> Tool:
+    """An end mill with placeholder lengths; pass fields to override them."""
+    values = dict(series="short", shank_diameter=float(d), overall_length=60.0,
+                  flute_length=20.0, flutes=4)
+    return Tool(id=id or f"EM{d:g}", type="endmill", diameter=float(d), **{**values, **fields})
 
 
-def drill(d: float, id: str | None = None) -> Tool:
-    return Tool(id=id or f"DR{d:g}", type="drill", diameter=float(d))
+def drill(d: float, id: str | None = None, **fields) -> Tool:
+    """A drill with placeholder lengths; pass fields to override them."""
+    values = dict(series="jobber", shank_diameter=float(d), overall_length=100.0,
+                  flute_length=60.0)
+    return Tool(id=id or f"DR{d:g}", type="drill", diameter=float(d), **{**values, **fields})
 
 
 LIBRARY = [endmill(4), endmill(6), endmill(10), endmill(16),

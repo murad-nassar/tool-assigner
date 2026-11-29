@@ -26,6 +26,15 @@ def test_large_enough_penalty_makes_smaller_tool_win():
     assert em6.feasible  # still allowed, just ranked lower
 
 
+def test_same_size_tie_goes_to_the_shorter_tool():
+    # "EM6-A" sorts first by ID, so only the length decides here.
+    long = endmill(6, id="EM6-A", series="long", overall_length=57.0)
+    short = endmill(6, id="EM6-B", series="short", overall_length=54.0)
+    a = assign_feature(pocket(width=30, corner_radius=10), [long, short], R)
+    assert a.selected.tool.id == "EM6-B"
+    assert a.candidates[1].score == a.selected.score
+
+
 def test_sharp_corner_picks_smallest_tool_and_warns():
     a = assign_feature(pocket(width=20, corner_radius=0.0), LIBRARY, R)
     assert a.selected.tool.id == "EM4"

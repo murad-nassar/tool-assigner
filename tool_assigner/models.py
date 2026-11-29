@@ -23,15 +23,24 @@ class Rules:
 
 @dataclass
 class Tool:
-    """One tool from the library.
+    """One tool from the library (``tool_library/iso_tools.json``).
 
-    Only ``id``, ``type`` and ``diameter`` are used today. Any other fields in
-    the library entry are kept in ``extra`` for future rules.
+    The library uses ISO 13399 field names. They map to these attributes:
+    DC -> ``diameter``, DCONMS -> ``shank_diameter``, OAL -> ``overall_length``,
+    APMX (end mills) or LCF (drills) -> ``flute_length``, ZEFP -> ``flutes``.
+    Lengths are in mm. Today's rules use only ``diameter`` (plus
+    ``overall_length`` to break ties); the rest is there for future rules.
+    Any other library fields are kept in ``extra`` as written.
     """
 
     id: str
-    type: str  # "endmill" | "drill"
+    type: str            # "endmill" | "drill"
+    series: str          # end mills: "short" | "long"; drills: "stub" | "jobber"
     diameter: float
+    shank_diameter: float
+    overall_length: float
+    flute_length: float
+    flutes: int | None = None  # end mills only
     extra: dict[str, Any] = field(default_factory=dict)
 
     @property

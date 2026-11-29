@@ -77,27 +77,75 @@ def test_inch_units_are_converted_to_mm():
     assert h.diameter == pytest.approx(12.7)
     assert h.center[0] == pytest.approx(25.4)
 
-    (t,) = parse_tools({"tools": [{"id": "EM", "type": "endmill", "diameter": 0.25}]}, "inch")
-    assert t.diameter == pytest.approx(6.35)
+    entry = _endmill_entry(DC=0.25, DCONMS=0.25, OAL=2, APMX=0.5)
+    (t,) = parse_tools({"tools": [entry]}, "inch")
+    assert (t.diameter, t.shank_diameter) == (pytest.approx(6.35), pytest.approx(6.35))
+    assert (t.overall_length, t.flute_length) == (pytest.approx(50.8), pytest.approx(12.7))
+
+
+def _endmill_entry(**changes):
+    return {"id": "EM-SQ-D6-Z4-S", "type": "endmill", "end_type": "flat", "series": "short",
+            "DC": 6.0, "DCONMS": 6.0, "OAL": 54.0, "APMX": 10.0, "RE": 0.0, "ZEFP": 4,
+            "standard": "ISO 10911:2017", **changes}
+
+
+def _drill_entry(**changes):
+    return {"id": "DR-JB-D8p5", "type": "drill", "drill_type": "twist", "series": "jobber",
+            "DC": 8.5, "DCONMS": 8.5, "OAL": 117.0, "LCF": 75.0, "SIG": 118,
+            "standard": "ISO 235:2016", **changes}
+
+
+def _without(entry, key):
+    return {k: v for k, v in entry.items() if k != key}
 
 
 def test_example_tool_library_parses():
     tools = load_tools(TOOL_LIBRARY, "mm")
-    assert len(tools) == 9
-    assert [t.id for t in tools if t.type == "endmill"] == ["EM4", "EM6", "EM10", "EM16"]
-    assert [t.diameter for t in tools if t.type == "drill"] == [3, 5, 8, 10, 12]
+    assert len(tools) == 20
+    assert [t.diameter for t in tools if t.type == "endmill"] == [2, 3, 4, 6, 6, 8, 10, 12, 16, 20]
+    assert [t.diameter for t in tools if t.type == "drill"] == [
+        2.5, 3.3, 4.2, 5, 6, 6.8, 8, 8.5, 10, 10.2]
 
 
-def test_extra_tool_fields_are_kept_for_future_rules():
-    data = {"tools": [{"id": "EM6", "type": "endmill", "diameter": 6,
-                       "flute_length": 20, "end_type": "flat"}]}
-    (t,) = parse_tools(data, "mm")
-    assert t.extra == {"flute_length": 20, "end_type": "flat"}
+def test_iso_fields_map_to_tool_attributes():
+    em, dr = parse_tools({"tools": [_endmill_entry(), _drill_entry()]}, "mm")
+    assert (em.type, em.series, em.diameter, em.shank_diameter) == ("endmill", "short", 6, 6)
+    assert (em.overall_length, em.flute_length, em.flutes) == (54, 10, 4)  # APMX
+    assert (dr.type, dr.series, dr.diameter, dr.shank_diameter) == ("drill", "jobber", 8.5, 8.5)
+    assert (dr.overall_length, dr.flute_length, dr.flutes) == (117, 75, None)  # LCF
+
+
+def test_other_tool_fields_are_kept_for_future_rules():
+    em, dr = parse_tools({"tools": [_endmill_entry(), _drill_entry()]}, "mm")
+    assert em.extra == {"end_type": "flat", "RE": 0.0, "standard": "ISO 10911:2017"}
+    assert dr.extra == {"drill_type": "twist", "SIG": 118, "standard": "ISO 235:2016"}
+
+
+@pytest.mark.parametrize("entry, missing", [
+    (_without(_endmill_entry(), "APMX"), "APMX"),
+    (_without(_endmill_entry(), "ZEFP"), "ZEFP"),
+    (_without(_drill_entry(), "LCF"), "LCF"),
+    (_without(_drill_entry(), "series"), "series"),
+])
+def test_missing_tool_field_is_reported_by_name(entry, missing):
+    with pytest.raises(ValueError, match=f"tool {entry['id']}: .*'{missing}'"):
+        parse_tools({"tools": [entry]}, "mm")
+
+
+def test_unknown_tool_type_is_rejected():
+    with pytest.raises(ValueError, match="unknown type 'reamer'"):
+        parse_tools({"tools": [_drill_entry(type="reamer")]}, "mm")
+
+
+def test_library_units_win_over_config_units():
+    (t,) = parse_tools({"units": "mm", "tools": [_drill_entry()]}, "inch")
+    assert t.diameter == 8.5
+    (t,) = parse_tools({"units": "inch", "tools": [_drill_entry(DC=0.5)]}, "mm")
+    assert t.diameter == 12.7
 
 
 def test_duplicate_tool_ids_are_rejected():
-    data = {"tools": [{"id": "EM6", "type": "endmill", "diameter": 6},
-                      {"id": "EM6", "type": "endmill", "diameter": 8}]}
+    data = {"tools": [_endmill_entry(), _endmill_entry(DC=8.0)]}
     with pytest.raises(ValueError, match="duplicate"):
         parse_tools(data, "mm")
 

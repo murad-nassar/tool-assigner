@@ -6,7 +6,7 @@ import shutil
 from decimal import Decimal
 
 import pytest
-from helpers import BUILD_CONFIG, DRILLS_DOC, ENDMILLS_DOC, ISO_DATA, ISO_LIBRARY
+from helpers import BUILD_CONFIG, DRILLS_DOC, ENDMILLS_DOC, ISO_DATA, TOOL_LIBRARY
 
 from tool_assigner.library.__main__ import main
 from tool_assigner.library.build import (
@@ -329,7 +329,7 @@ def test_missing_config_key_is_reported_by_path():
 # ----------------------------------------------------------------------
 
 def test_committed_library_matches_the_generator():
-    committed = json.loads(ISO_LIBRARY.read_text(encoding="utf-8"))
+    committed = json.loads(TOOL_LIBRARY.read_text(encoding="utf-8"))
     built = build_library(ISO_DATA, BUILD_CONFIG)
     assert committed == json.loads(format_library(built)), (
         "tool_library/iso_tools.json is out of date: run python -m tool_assigner.library")

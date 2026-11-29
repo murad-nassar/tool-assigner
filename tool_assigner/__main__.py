@@ -17,7 +17,7 @@ def main(argv: list[str] | None = None) -> int:
         description="Assign one cutting tool to each slot, pocket and hole.",
     )
     parser.add_argument("--metadata", default="examples/metadata.json")
-    parser.add_argument("--tools", default="tool_library/tool_config.json")
+    parser.add_argument("--tools", default="tool_library/iso_tools.json")
     parser.add_argument("--rules", default="config/rules_config.json")
     parser.add_argument("--out", default="outputs", help="folder for assignments.json and summary.txt")
     parser.add_argument("--quiet", action="store_true", help="only log warnings and errors")

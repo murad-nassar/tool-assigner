@@ -1,7 +1,8 @@
-"""Load metadata.json, tool_config.json and rules_config.json.
+"""Load metadata.json, the tool library (iso_tools.json) and rules_config.json.
 
 metadata.json has a fixed structure, so only its existing fields are read.
-The tool library may grow, so unknown tool fields are kept in ``Tool.extra``.
+The tool library may grow, so tool fields the rules don't use are kept in
+``Tool.extra``.
 """
 
 from __future__ import annotations
@@ -107,29 +108,58 @@ def load_metadata(path: str | Path, units: str) -> Part:
 
 
 # ----------------------------------------------------------------------
-# tool_config.json
+# Tool library (iso_tools.json)
 # ----------------------------------------------------------------------
 
-_TOOL_FIELDS = {"id", "type", "diameter"}
+# Library length field -> Tool attribute. The flute length field depends on the type.
+_LENGTH_FIELDS = {"DC": "diameter", "DCONMS": "shank_diameter", "OAL": "overall_length"}
+_FLUTE_LENGTH_FIELD = {"endmill": "APMX", "drill": "LCF"}
 
 
 def parse_tools(data: dict[str, Any], units: str) -> list[Tool]:
+    """Parse the tool library. Its own ``units`` field wins over the config units."""
+    units = data.get("units", units)
+    if units not in UNIT_TO_MM:
+        raise ValueError(f"tool library has unsupported units {units!r}; "
+                         f"use one of {sorted(UNIT_TO_MM)}")
     scale = UNIT_TO_MM[units]
     tools: list[Tool] = []
     seen: set[str] = set()
-    for entry in data.get("tools", []):
-        tool = Tool(
-            id=str(entry["id"]),
-            type=str(entry["type"]),
-            diameter=float(entry["diameter"]) * scale,
-            extra={k: v for k, v in entry.items() if k not in _TOOL_FIELDS},
-        )
+    for n, entry in enumerate(data.get("tools", [])):
+        tool = _parse_tool(entry, n, scale)
         if tool.id in seen:
-            raise ValueError(f"tool_config.json has duplicate tool id {tool.id!r}")
+            raise ValueError(f"tool library has duplicate tool id {tool.id!r}")
         seen.add(tool.id)
         tools.append(tool)
     logger.info("loaded %d tools", len(tools))
     return tools
+
+
+def _parse_tool(entry: dict[str, Any], n: int, scale: float) -> Tool:
+    name = entry.get("id", f"number {n}")
+
+    def get(key: str) -> Any:
+        if key not in entry:
+            raise ValueError(f"tool {name}: library entry is missing '{key}'")
+        return entry[key]
+
+    tool_type = str(get("type"))
+    if tool_type not in _FLUTE_LENGTH_FIELD:
+        raise ValueError(f"tool {name}: unknown type {tool_type!r}; "
+                         f"use one of {sorted(_FLUTE_LENGTH_FIELD)}")
+    flute_key = _FLUTE_LENGTH_FIELD[tool_type]
+    is_endmill = tool_type == "endmill"
+    used = {"id", "type", "series", flute_key, *_LENGTH_FIELDS} | ({"ZEFP"} if is_endmill else set())
+
+    return Tool(
+        id=str(get("id")),
+        type=tool_type,
+        series=str(get("series")),
+        **{attr: float(get(key)) * scale for key, attr in _LENGTH_FIELDS.items()},
+        flute_length=float(get(flute_key)) * scale,
+        flutes=int(get("ZEFP")) if is_endmill else None,
+        extra={k: v for k, v in entry.items() if k not in used},
+    )
 
 
 def load_tools(path: str | Path, units: str) -> list[Tool]:

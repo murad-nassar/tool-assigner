@@ -42,7 +42,10 @@ def score(feature: Feature, candidate: Candidate, rules: Rules) -> float | None:
 
 
 def _rank(c: Candidate) -> tuple:
-    return (not c.feasible, -(c.score or 0.0), -c.tool.diameter, c.tool.id)
+    # Same score and diameter (for example a short and a long version of one
+    # size): prefer the shorter tool, then the ID.
+    return (not c.feasible, -(c.score or 0.0), -c.tool.diameter,
+            c.tool.overall_length, c.tool.id)
 
 
 def assign_feature(feature: Feature, tools: list[Tool], rules: Rules) -> Assignment:

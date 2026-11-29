@@ -1,4 +1,4 @@
-"""Run the whole pipeline on the example metadata.json and tool_config.json."""
+"""Run the whole pipeline on the example metadata.json and the tool library."""
 
 import json
 
@@ -12,17 +12,21 @@ from tool_assigner.scoring import assign_part
 
 
 # Feature ID = zero-based position in metadata.json's features list.
+EM2_LONG = "EM-SQ-D2-Z4-L-SH6"
+EM6 = "EM-SQ-D6-Z4-S"
+EM8 = "EM-SQ-D8-Z4-S"
+
 EXPECTED = {
-    0: None,      # hole, 9.287: no drill within +/-0.05
-    1: None,      # hole, 9.292: no drill within +/-0.05
-    2: "EM6",     # pocket
-    3: "EM6",     # pocket
-    4: "EM6",     # pocket
-    5: "EM6",     # pocket
-    6: "EM6",     # slot
+    0: None,      # hole, 9.287: no drill within +/-0.05 (8.5 and 10 are the nearest)
+    1: None,      # hole, 9.292: same
+    2: EM6,       # pocket, 9.747 wide: 8 mm would leave only 2 radial passes
+    3: EM8,       # pocket, corner radius 4.507: 8 mm is 89% of it
+    4: EM6,       # pocket, corner radius 3.923: 8 mm is too big
+    5: EM6,       # pocket, corner radius 3.932: same
+    6: EM8,       # slot, 10.075 wide: max 8.06
     7: None,      # slot, 1.681 wide: every end mill is over 80% of the width
-    8: "EM6",     # slot
-    9: None,      # slot, 2.927 wide: same
+    8: EM8,       # slot, 11.22 wide
+    9: EM2_LONG,  # slot, 2.927 wide: max 2.34, and the only 2 mm tool is long
 }
 
 
@@ -42,9 +46,16 @@ def test_example_assignments(report):
     assert {fid: f["tool"] for fid, f in _features(report).items()} == EXPECTED
 
 
-def test_example_uses_one_tool(report):
-    assert report["tools_used"] == ["EM6"]
-    assert report["counts"] == {"assigned": 6, "unmachinable": 4, "unsupported": 0}
+def test_example_tools_used(report):
+    assert report["tools_used"] == [EM6, EM8, EM2_LONG]
+    assert report["counts"] == {"assigned": 7, "unmachinable": 3, "unsupported": 0}
+
+
+def test_short_version_wins_over_long_at_the_same_size(report):
+    pocket = _features(report)[2]
+    assert pocket["tool"] == EM6
+    alternatives = {alt["tool"]: alt["score"] for alt in pocket["alternatives"]}
+    assert alternatives["EM-SQ-D6-Z4-L"] == pocket["score"]
 
 
 def test_ids_point_back_to_metadata_positions(report):
@@ -73,9 +84,10 @@ def test_pockets_record_corner_values(report):
     assert p1["values"]["radial_passes"] == 3
 
 
-def test_old_undersized_drill_choice_is_rejected(report):
+def test_nearest_undersized_drill_is_rejected(report):
+    # The legacy code picked the largest drill below the hole; it's out of tolerance here.
     rejected = {r["tool"]: r["reasons"] for r in _features(report)[0]["rejected_tools"]}
-    assert "DR8" in rejected
+    assert "DR-JB-D8p5" in rejected
 
 
 def test_report_is_json_and_summary_lists_every_feature(report):
@@ -95,6 +107,6 @@ def test_cli_writes_outputs(tmp_path, capsys):
     ])
     assert code == 0
     data = json.loads((tmp_path / "assignments.json").read_text(encoding="utf-8"))
-    assert data["tools_used"] == ["EM6"]
+    assert data["tools_used"] == [EM6, EM8, EM2_LONG]
     assert (tmp_path / "summary.txt").read_text(encoding="utf-8").startswith("Tool assignment summary")
-    assert "Tools used: EM6" in capsys.readouterr().out
+    assert f"Tools used: {EM6}, {EM8}, {EM2_LONG}" in capsys.readouterr().out

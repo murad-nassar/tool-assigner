@@ -4,8 +4,7 @@ The tools the assigner can choose from, and the ISO standards they come from.
 
 | Path | What it is |
 |---|---|
-| `tool_config.json` | The tool library the assigner reads today: a small 9-tool example. It will be replaced by `iso_tools.json`. |
-| `iso_tools.json` | The ISO library: 20 common tools (10 end mills, 10 drills), **generated**. Don't edit it by hand. The assigner doesn't read it yet. |
+| `iso_tools.json` | The tool library the assigner reads: 20 common tools (10 end mills, 10 drills), **generated**. Don't edit it by hand. |
 | `build_config.json` | Which tools go in the library, as lists of tool IDs, and the drill point angle. |
 | `data/` | The ISO tables as CSV, copied from the two md files. The generator reads these. |
 | `endmills_iso10911.md` | End mill sizes from ISO 10911:2017. **Source of truth** for end mill data. |

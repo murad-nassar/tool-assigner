@@ -15,6 +15,13 @@ EXAMPLE_METADATA = ROOT / "examples" / "metadata.json"
 TOOL_LIBRARY = ROOT / "tool_library" / "tool_config.json"
 RULES_CONFIG = ROOT / "config" / "rules_config.json"
 
+# ISO tool library: md source docs, CSV copies of their tables, build config, output.
+ENDMILLS_DOC = ROOT / "tool_library" / "endmills_iso10911.md"
+DRILLS_DOC = ROOT / "tool_library" / "drills_iso235.md"
+ISO_DATA = ROOT / "tool_library" / "data"
+BUILD_CONFIG = ROOT / "tool_library" / "build_config.json"
+ISO_LIBRARY = ROOT / "tool_library" / "iso_tools.json"
+
 DEFAULT_RULES = dict(
     units="mm",
     hole_diameter_tolerance_mm=0.05,

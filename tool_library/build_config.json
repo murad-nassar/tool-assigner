@@ -1,0 +1,14 @@
+{
+  "endmills": {
+    "series": ["short", "long"],
+    "flutes": [2, 3, 4],
+    "min_diameter": null,
+    "max_diameter": null
+  },
+  "drills": {
+    "series": ["stub", "jobber"],
+    "min_diameter": null,
+    "max_diameter": null,
+    "point_angle": 118
+  }
+}

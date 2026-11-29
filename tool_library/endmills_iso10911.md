@@ -126,7 +126,7 @@ Examples: `EM-SQ-D10-Z4-S`, `EM-SQ-D10-Z2-L`, `EM-SQ-D2p5-Z2-S-SH6`.
 
 ## 4. Building library entries
 
-Each Table 1 row gives up to six tools: short and long series, each with 2, 3 or 4 flutes. The full table gives 126 tools (22 rows × 6, minus the 6 missing long-series tools for 1.0 and 1.5 mm). Which series, flute counts and diameters to include is set in the library build config.
+Each Table 1 row gives up to six tools: short and long series, each with 2, 3 or 4 flutes. The full table gives 126 tools (22 rows × 6, minus the 6 missing long-series tools for 1.0 and 1.5 mm). Which series, flute counts and diameters to include is set in `build_config.json`.
 
 For each row, series and flute count:
 

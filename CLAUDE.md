@@ -6,6 +6,8 @@ Project design and rules: see `TOOL_ASSIGNER_OVERVIEW.md`.
 
 - Run: `.venv\Scripts\python -m tool_assigner` (writes to `outputs/`)
 - Test: `.venv\Scripts\python -m pytest`
+- Build the ISO tool library: `.venv\Scripts\python -m tool_assigner.library`
+  (rewrites `tool_library/iso_tools.json`)
 
 ## Tool library data
 
@@ -18,6 +20,10 @@ Project design and rules: see `TOOL_ASSIGNER_OVERVIEW.md`.
   and `tool_library/drills_iso235.md`. Their content was checked manually
   against the standards. Build and change tool data from these files, not
   from the PDFs.
+- `tool_library/data/*.csv` are copies of the md tables, and
+  `tool_library/iso_tools.json` is generated from them. Never edit the JSON by
+  hand. To change tool data: edit the md file, then the matching CSV, then
+  rebuild. The tests check that all three agree.
 
 ## Repo rules
 

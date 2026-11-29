@@ -101,11 +101,11 @@ def _without(entry, key):
 
 def test_example_tool_library_parses():
     tools = load_tools(TOOL_LIBRARY, "mm")
-    assert len(tools) == 22
+    assert len(tools) == 23
     assert [t.diameter for t in tools if t.type == "endmill"] == [
         1, 2, 3, 4, 6, 6, 8, 10, 12, 16, 20]
     assert [t.diameter for t in tools if t.type == "drill"] == [
-        2.5, 3.3, 4.2, 5, 6, 6.8, 8, 8.5, 9.3, 10, 10.2]
+        2.5, 3.3, 4.2, 5, 6, 6.8, 8, 8.5, 9.3, 10, 10.2, 11]
 
 
 def test_iso_fields_map_to_tool_attributes():

@@ -23,6 +23,7 @@
     {"id": "DR-JB-D8p5", "type": "drill", "drill_type": "twist", "series": "jobber", "DC": 8.5, "DCONMS": 8.5, "OAL": 117.0, "LCF": 75.0, "SIG": 118, "standard": "ISO 235:2016"},
     {"id": "DR-JB-D9p3", "type": "drill", "drill_type": "twist", "series": "jobber", "DC": 9.3, "DCONMS": 9.3, "OAL": 125.0, "LCF": 81.0, "SIG": 118, "standard": "ISO 235:2016"},
     {"id": "DR-JB-D10", "type": "drill", "drill_type": "twist", "series": "jobber", "DC": 10.0, "DCONMS": 10.0, "OAL": 133.0, "LCF": 87.0, "SIG": 118, "standard": "ISO 235:2016"},
-    {"id": "DR-JB-D10p2", "type": "drill", "drill_type": "twist", "series": "jobber", "DC": 10.2, "DCONMS": 10.2, "OAL": 133.0, "LCF": 87.0, "SIG": 118, "standard": "ISO 235:2016"}
+    {"id": "DR-JB-D10p2", "type": "drill", "drill_type": "twist", "series": "jobber", "DC": 10.2, "DCONMS": 10.2, "OAL": 133.0, "LCF": 87.0, "SIG": 118, "standard": "ISO 235:2016"},
+    {"id": "DR-JB-D11", "type": "drill", "drill_type": "twist", "series": "jobber", "DC": 11.0, "DCONMS": 11.0, "OAL": 142.0, "LCF": 94.0, "SIG": 118, "standard": "ISO 235:2016"}
   ]
 }

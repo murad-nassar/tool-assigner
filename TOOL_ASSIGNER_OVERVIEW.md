@@ -34,7 +34,7 @@ Describes the solid model and its features. An example is in `examples/metadata.
 
 Lists the tools available and their specifications. It lives in `tool_library/tool_config.json`, next to the ISO source docs the library will be built from. Today each tool has only `id`, `type` and `diameter`. The library will grow; any extra fields are kept for future rules.
 
-The full ISO library (end mills from ISO 10911, drills from ISO 235, with lengths and flute counts) is generated into `tool_library/iso_tools.json` by `python -m tool_assigner.library`. The assigner doesn't read it yet. See `tool_library/README.md`.
+The new library is generated into `tool_library/iso_tools.json` by `python -m tool_assigner.library`. It holds 20 common tools (10 end mills, 10 drills, with lengths and flute counts), picked by ID in `tool_library/build_config.json` from the full ISO 10911 and ISO 235 tables. The assigner doesn't read it yet. See `tool_library/README.md`.
 
 Typical fields to add later:
 

@@ -204,7 +204,7 @@ Examples: `DR-JB-D8p5`, `DR-ST-D10`, `DR-JB-D3p3`.
 
 ## 5. Building library entries
 
-The full standard has 342 sizes (143 stub and 199 jobber), so which series and diameter range to include is set in `build_config.json`. Extra sizes such as tap drill sizes aren't supported yet.
+The full standard has 342 sizes (143 stub and 199 jobber), so which of them go in the library is set in `build_config.json`, as a list of tool IDs. Sizes that aren't in the standard diameter lists aren't supported yet.
 
 For each selected diameter and series:
 

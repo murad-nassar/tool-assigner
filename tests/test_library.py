@@ -11,13 +11,14 @@ from helpers import BUILD_CONFIG, DRILLS_DOC, ENDMILLS_DOC, ISO_DATA, ISO_LIBRAR
 from tool_assigner.library.__main__ import main
 from tool_assigner.library.build import (
     LengthRange,
+    build_catalog,
     build_drills,
-    build_endmills,
     build_library,
     format_library,
     load_iso_data,
     lookup_lengths,
     parse_build_config,
+    select_tools,
     validate,
 )
 
@@ -72,8 +73,9 @@ def data():
 
 
 @pytest.fixture(scope="module")
-def tools():
-    return build_library(ISO_DATA, BUILD_CONFIG)
+def tools(data):
+    """The full catalog: every tool the ISO tables give."""
+    return build_catalog(data, point_angle=118)
 
 
 @pytest.fixture(scope="module")
@@ -81,12 +83,16 @@ def by_id(tools):
     return {t["id"]: t for t in tools}
 
 
+def _config_data():
+    return json.loads(BUILD_CONFIG.read_text(encoding="utf-8"))
+
+
 def _config(**changes):
-    """The default build config with some sections changed."""
-    cfg = json.loads(BUILD_CONFIG.read_text(encoding="utf-8"))
+    """The committed build config with some values changed (``section__key=value``)."""
+    cfg = _config_data()
     for path, value in changes.items():
-        kind, key = path.split("__")
-        cfg[kind][key] = value
+        section, key = path.split("__")
+        cfg[section][key] = value
     return parse_build_config(cfg)
 
 
@@ -126,10 +132,10 @@ def test_drill_diameters_match_md(data):
 
 
 # ----------------------------------------------------------------------
-# The full library
+# The full catalog
 # ----------------------------------------------------------------------
 
-def test_full_library_counts(tools):
+def test_full_catalog_counts(tools):
     endmills = [t for t in tools if t["type"] == "endmill"]
     drills = [t for t in tools if t["type"] == "drill"]
     assert len(endmills) == 126
@@ -256,38 +262,54 @@ def test_validate_accepts_good_entries():
 
 
 # ----------------------------------------------------------------------
-# build_config.json
+# build_config.json: picking tools by ID
 # ----------------------------------------------------------------------
 
-def test_flute_filter(data):
-    tools = build_endmills(data.endmill_rows, _config(endmills__flutes=[4]))
-    assert len(tools) == 42  # 22 short + 20 long
-    assert {t["ZEFP"] for t in tools} == {4}
+def test_committed_config_picks_ten_end_mills_and_ten_drills(tools):
+    cfg = _config_data()
+    picked = select_tools(tools, parse_build_config(cfg))
+    assert [t["id"] for t in picked] == cfg["endmills"]["tools"] + cfg["drills"]["tools"]
+    assert [t["type"] for t in picked] == ["endmill"] * 10 + ["drill"] * 10
 
 
-def test_series_filter(data):
-    drills = build_drills(data, _config(drills__series=["stub"]))
-    assert {t["series"] for t in drills} == {"stub"}
-    assert len(drills) == 143
+def test_picked_tools_are_the_catalog_entries(tools, by_id):
+    for t in select_tools(tools, _config()):
+        assert t == by_id[t["id"]]
 
 
-def test_diameter_filter(data):
-    cfg = _config(endmills__min_diameter=6, endmills__max_diameter=10)
-    tools = build_endmills(data.endmill_rows, cfg)
-    assert {t["DC"] for t in tools} == {6.0, 7.0, 8.0, 9.0, 10.0}
-    assert len(tools) == 30
+def test_tools_are_kept_in_the_order_listed(tools):
+    cfg = _config(endmills__tools=["EM-SQ-D10-Z4-S", "EM-SQ-D4-Z4-S"], drills__tools=[])
+    assert [t["id"] for t in select_tools(tools, cfg)] == ["EM-SQ-D10-Z4-S", "EM-SQ-D4-Z4-S"]
 
 
-def test_point_angle_comes_from_config(data):
-    drills = build_drills(data, _config(drills__point_angle=135))
-    assert {t["SIG"] for t in drills} == {135}
+def test_all_keeps_the_full_catalog(tools):
+    cfg = _config(endmills__tools="all", drills__tools="all")
+    assert select_tools(tools, cfg) == tools
+
+
+def test_empty_list_keeps_no_tools_of_that_type(tools):
+    picked = select_tools(tools, _config(drills__tools=[]))
+    assert {t["type"] for t in picked} == {"endmill"}
 
 
 @pytest.mark.parametrize("changes, message", [
-    ({"endmills__series": ["medium"]}, "endmills.series"),
-    ({"endmills__flutes": [5]}, "endmills.flutes"),
-    ({"drills__min_diameter": 10, "drills__max_diameter": 5}, "drills.min_diameter' is above"),
-    ({"drills__max_diameter": -1}, "drills.max_diameter"),
+    ({"endmills__tools": ["EM-SQ-D7-Z5-S"]}, "aren't endmills in the ISO tables: EM-SQ-D7-Z5-S"),
+    ({"endmills__tools": ["DR-JB-D8p5"]}, "aren't endmills in the ISO tables: DR-JB-D8p5"),
+    ({"drills__tools": ["DR-JB-D25"]}, "aren't drills in the ISO tables: DR-JB-D25"),
+])
+def test_unknown_ids_are_rejected_by_name(tools, changes, message):
+    with pytest.raises(ValueError, match=message):
+        select_tools(tools, _config(**changes))
+
+
+def test_point_angle_comes_from_config(data):
+    assert {t["SIG"] for t in build_drills(data, point_angle=135)} == {135}
+
+
+@pytest.mark.parametrize("changes, message", [
+    ({"endmills__tools": "some"}, "'endmills.tools' must be \"all\" or a list"),
+    ({"drills__tools": [8.5]}, "'drills.tools' must be \"all\" or a list"),
+    ({"drills__tools": ["DR-JB-D5", "DR-JB-D5"]}, "lists DR-JB-D5 more than once"),
     ({"drills__point_angle": 200}, "drills.point_angle"),
 ])
 def test_bad_config_is_rejected(changes, message):
@@ -296,7 +318,7 @@ def test_bad_config_is_rejected(changes, message):
 
 
 def test_missing_config_key_is_reported_by_path():
-    cfg = json.loads(BUILD_CONFIG.read_text(encoding="utf-8"))
+    cfg = _config_data()
     del cfg["drills"]["point_angle"]
     with pytest.raises(ValueError, match="missing 'drills.point_angle'"):
         parse_build_config(cfg)
@@ -306,9 +328,10 @@ def test_missing_config_key_is_reported_by_path():
 # The committed library file
 # ----------------------------------------------------------------------
 
-def test_committed_library_matches_the_generator(tools):
+def test_committed_library_matches_the_generator():
     committed = json.loads(ISO_LIBRARY.read_text(encoding="utf-8"))
-    assert committed == json.loads(format_library(tools)), (
+    built = build_library(ISO_DATA, BUILD_CONFIG)
+    assert committed == json.loads(format_library(built)), (
         "tool_library/iso_tools.json is out of date: run python -m tool_assigner.library")
 
 
@@ -316,5 +339,5 @@ def test_cli_writes_the_library(tmp_path, capsys):
     out = tmp_path / "iso_tools.json"
     code = main(["--data", str(ISO_DATA), "--config", str(BUILD_CONFIG), "--out", str(out)])
     assert code == 0
-    assert len(json.loads(out.read_text(encoding="utf-8"))["tools"]) == 468
-    assert "Wrote 468 tools (126 end mills, 342 drills)" in capsys.readouterr().out
+    assert len(json.loads(out.read_text(encoding="utf-8"))["tools"]) == 20
+    assert "Wrote 20 tools (10 end mills, 10 drills)" in capsys.readouterr().out

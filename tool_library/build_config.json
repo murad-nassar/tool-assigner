@@ -1,14 +1,31 @@
 {
   "endmills": {
-    "series": ["short", "long"],
-    "flutes": [2, 3, 4],
-    "min_diameter": null,
-    "max_diameter": null
+    "tools": [
+      "EM-SQ-D2-Z4-L-SH6",
+      "EM-SQ-D3-Z4-S-SH6",
+      "EM-SQ-D4-Z4-S",
+      "EM-SQ-D6-Z4-S",
+      "EM-SQ-D6-Z4-L",
+      "EM-SQ-D8-Z4-S",
+      "EM-SQ-D10-Z4-S",
+      "EM-SQ-D12-Z4-S",
+      "EM-SQ-D16-Z4-S",
+      "EM-SQ-D20-Z4-S"
+    ]
   },
   "drills": {
-    "series": ["stub", "jobber"],
-    "min_diameter": null,
-    "max_diameter": null,
+    "tools": [
+      "DR-JB-D2p5",
+      "DR-JB-D3p3",
+      "DR-JB-D4p2",
+      "DR-JB-D5",
+      "DR-JB-D6",
+      "DR-JB-D6p8",
+      "DR-JB-D8",
+      "DR-JB-D8p5",
+      "DR-JB-D10",
+      "DR-JB-D10p2"
+    ],
     "point_angle": 118
   }
 }

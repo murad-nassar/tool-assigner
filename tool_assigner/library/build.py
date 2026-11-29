@@ -3,7 +3,9 @@
 The CSV tables are plain copies of the tables in ``tool_library/endmills_iso10911.md``
 and ``tool_library/drills_iso235.md``, which are the source of truth. Field names,
 defaults and tool IDs follow the "project conventions" sections of those docs.
-``build_config.json`` picks which series, flute counts and diameters to include.
+
+The builder first makes the full catalog (every tool the tables give) and checks
+it, then keeps the tools that ``build_config.json`` lists by ID.
 """
 
 from __future__ import annotations
@@ -140,27 +142,11 @@ def lookup_lengths(ranges: list[LengthRange], d: float, series: str) -> LengthRa
 # ----------------------------------------------------------------------
 
 @dataclass(frozen=True)
-class Selection:
-    """Which series and diameters of one tool type to include."""
-    series: list[str]
-    min_diameter: float | None
-    max_diameter: float | None
-
-    def wants(self, d: float) -> bool:
-        return ((self.min_diameter is None or d >= self.min_diameter)
-                and (self.max_diameter is None or d <= self.max_diameter))
-
-
-@dataclass(frozen=True)
 class BuildConfig:
-    endmills: Selection
-    endmill_flutes: list[int]
-    drills: Selection
+    """Which tools to keep, by ID. None means every tool of that type."""
+    endmill_ids: list[str] | None
+    drill_ids: list[str] | None
     point_angle: float
-
-
-def _is_number(value: Any) -> bool:
-    return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
 def parse_build_config(data: dict[str, Any]) -> BuildConfig:
@@ -172,37 +158,26 @@ def parse_build_config(data: dict[str, Any]) -> BuildConfig:
             node = node[key]
         return node
 
-    def selection(kind: str, allowed: dict[str, str]) -> Selection:
-        series = get(f"{kind}.series")
-        if not isinstance(series, list) or any(s not in allowed for s in series):
-            raise ValueError(f"build_config.json: '{kind}.series' must be a list of "
-                             f"{sorted(allowed)}, got {series!r}")
-        bounds = []
-        for key in ("min_diameter", "max_diameter"):
-            value = get(f"{kind}.{key}")
-            if value is not None and not (_is_number(value) and value > 0):
-                raise ValueError(f"build_config.json: '{kind}.{key}' must be null or "
-                                 f"a positive number, got {value!r}")
-            bounds.append(value)
-        if None not in bounds and bounds[0] > bounds[1]:
-            raise ValueError(f"build_config.json: '{kind}.min_diameter' is above "
-                             f"'{kind}.max_diameter'")
-        return Selection(series=list(series), min_diameter=bounds[0], max_diameter=bounds[1])
-
-    flutes = get("endmills.flutes")
-    if not isinstance(flutes, list) or any(
-            isinstance(z, bool) or z not in ENDMILL_FLUTES for z in flutes):
-        raise ValueError(f"build_config.json: 'endmills.flutes' must be a list of "
-                         f"{list(ENDMILL_FLUTES)}, got {flutes!r}")
+    def tool_ids(section: str) -> list[str] | None:
+        value = get(f"{section}.tools")
+        if value == "all":
+            return None
+        if not isinstance(value, list) or any(not isinstance(i, str) for i in value):
+            raise ValueError(f"build_config.json: '{section}.tools' must be \"all\" or a "
+                             f"list of tool IDs, got {value!r}")
+        repeated = sorted({i for i in value if value.count(i) > 1})
+        if repeated:
+            raise ValueError(f"build_config.json: '{section}.tools' lists "
+                             f"{', '.join(repeated)} more than once")
+        return list(value)
 
     point_angle = get("drills.point_angle")
-    if not (_is_number(point_angle) and 0 < point_angle < 180):
+    if not (isinstance(point_angle, (int, float)) and not isinstance(point_angle, bool)
+            and 0 < point_angle < 180):
         raise ValueError(f"build_config.json: 'drills.point_angle' must be a number "
                          f"between 0 and 180, got {point_angle!r}")
 
-    return BuildConfig(endmills=selection("endmills", ENDMILL_SERIES),
-                       endmill_flutes=list(flutes),
-                       drills=selection("drills", DRILL_SERIES),
+    return BuildConfig(endmill_ids=tool_ids("endmills"), drill_ids=tool_ids("drills"),
                        point_angle=point_angle)
 
 
@@ -220,20 +195,19 @@ def id_number(value: float) -> str:
     return f"{value:.3f}".rstrip("0").rstrip(".").replace(".", "p")
 
 
-def build_endmills(rows: list[EndmillRow], config: BuildConfig) -> list[dict[str, Any]]:
+def build_endmills(rows: list[EndmillRow]) -> list[dict[str, Any]]:
+    """Every end mill in ISO 10911 Table 1: each row, series and flute count."""
     # Diameters that come with two shank sizes get the shank in their ID.
     rows_per_d1 = Counter(row.d1 for row in rows)
     tools = []
     for row in rows:
-        if not config.endmills.wants(row.d1):
-            continue
         shank = f"-SH{id_number(row.d2)}" if rows_per_d1[row.d1] > 1 else ""
-        for series in config.endmills.series:
+        for series in ENDMILL_SERIES:
             lengths = row.lengths[series]
             if lengths is None:
                 continue  # '-' in Table 1
             oal, l2_2or3, l2_4 = lengths
-            for flutes in config.endmill_flutes:
+            for flutes in ENDMILL_FLUTES:
                 tools.append({
                     "id": (f"EM-SQ-D{id_number(row.d1)}-Z{flutes}-"
                            f"{ENDMILL_SERIES[series]}{shank}"),
@@ -251,12 +225,11 @@ def build_endmills(rows: list[EndmillRow], config: BuildConfig) -> list[dict[str
     return tools
 
 
-def build_drills(data: IsoData, config: BuildConfig) -> list[dict[str, Any]]:
+def build_drills(data: IsoData, point_angle: float) -> list[dict[str, Any]]:
+    """Every drill in ISO 235: each standard diameter of each series."""
     tools = []
-    for series in config.drills.series:
+    for series in DRILL_SERIES:
         for d in data.drill_diameters[series]:
-            if not config.drills.wants(d):
-                continue
             lengths = lookup_lengths(data.drill_lengths[series], d, series)
             tools.append({
                 "id": f"DR-{DRILL_SERIES[series]}-D{id_number(d)}",
@@ -267,7 +240,7 @@ def build_drills(data: IsoData, config: BuildConfig) -> list[dict[str, Any]]:
                 "DCONMS": d,
                 "OAL": lengths.l,
                 "LCF": lengths.l1,
-                "SIG": config.point_angle,
+                "SIG": point_angle,
                 "standard": DRILL_STANDARD,
             })
     return tools
@@ -294,13 +267,35 @@ def validate(tools: list[dict[str, Any]]) -> None:
         raise ValueError("generated tool library failed its checks:\n  " + "\n  ".join(problems))
 
 
-def build_library(data_dir: str | Path, config_path: str | Path) -> list[dict[str, Any]]:
-    """Build and check every tool the config selects: end mills first, then drills."""
-    data = load_iso_data(data_dir)
-    config = load_build_config(config_path)
-    tools = build_endmills(data.endmill_rows, config) + build_drills(data, config)
+def build_catalog(data: IsoData, point_angle: float) -> list[dict[str, Any]]:
+    """Every tool the ISO tables give, checked: end mills first, then drills."""
+    tools = build_endmills(data.endmill_rows) + build_drills(data, point_angle)
     validate(tools)
     return tools
+
+
+def select_tools(catalog: list[dict[str, Any]], config: BuildConfig) -> list[dict[str, Any]]:
+    """The tools the config lists, in the config's order (all of a type for "all")."""
+    picked = []
+    for section, tool_type, ids in (("endmills", "endmill", config.endmill_ids),
+                                    ("drills", "drill", config.drill_ids)):
+        available = {t["id"]: t for t in catalog if t["type"] == tool_type}
+        if ids is None:
+            picked.extend(available.values())
+            continue
+        unknown = [i for i in ids if i not in available]
+        if unknown:
+            raise ValueError(f"build_config.json: '{section}.tools' has IDs that aren't "
+                             f"{tool_type}s in the ISO tables: {', '.join(unknown)}")
+        picked.extend(available[i] for i in ids)
+    return picked
+
+
+def build_library(data_dir: str | Path, config_path: str | Path) -> list[dict[str, Any]]:
+    """Build the full catalog from the ISO tables and keep the tools the config lists."""
+    config = load_build_config(config_path)
+    catalog = build_catalog(load_iso_data(data_dir), config.point_angle)
+    return select_tools(catalog, config)
 
 
 def format_library(tools: list[dict[str, Any]]) -> str:

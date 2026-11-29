@@ -21,7 +21,8 @@ Project design and rules: see `TOOL_ASSIGNER_OVERVIEW.md`.
   against the standards. Build and change tool data from these files, not
   from the PDFs.
 - `tool_library/data/*.csv` are copies of the md tables, and
-  `tool_library/iso_tools.json` is generated from them. Never edit the JSON by
+  `tool_library/iso_tools.json` is generated from them, keeping only the tool
+  IDs listed in `tool_library/build_config.json`. Never edit the JSON by
   hand. To change tool data: edit the md file, then the matching CSV, then
   rebuild. The tests check that all three agree.
 

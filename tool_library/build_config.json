@@ -1,6 +1,7 @@
 {
   "endmills": {
     "tools": [
+      "EM-SQ-D1-Z2-S",
       "EM-SQ-D2-Z4-L-SH6",
       "EM-SQ-D3-Z4-S-SH6",
       "EM-SQ-D4-Z4-S",
@@ -23,6 +24,7 @@
       "DR-JB-D6p8",
       "DR-JB-D8",
       "DR-JB-D8p5",
+      "DR-JB-D9p3",
       "DR-JB-D10",
       "DR-JB-D10p2"
     ],

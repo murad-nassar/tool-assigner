@@ -265,11 +265,12 @@ def test_validate_accepts_good_entries():
 # build_config.json: picking tools by ID
 # ----------------------------------------------------------------------
 
-def test_committed_config_picks_ten_end_mills_and_ten_drills(tools):
+def test_committed_config_picks_the_listed_tools(tools):
     cfg = _config_data()
     picked = select_tools(tools, parse_build_config(cfg))
-    assert [t["id"] for t in picked] == cfg["endmills"]["tools"] + cfg["drills"]["tools"]
-    assert [t["type"] for t in picked] == ["endmill"] * 10 + ["drill"] * 10
+    endmills, drills = cfg["endmills"]["tools"], cfg["drills"]["tools"]
+    assert [t["id"] for t in picked] == endmills + drills
+    assert [t["type"] for t in picked] == ["endmill"] * len(endmills) + ["drill"] * len(drills)
 
 
 def test_picked_tools_are_the_catalog_entries(tools, by_id):
@@ -339,5 +340,8 @@ def test_cli_writes_the_library(tmp_path, capsys):
     out = tmp_path / "iso_tools.json"
     code = main(["--data", str(ISO_DATA), "--config", str(BUILD_CONFIG), "--out", str(out)])
     assert code == 0
-    assert len(json.loads(out.read_text(encoding="utf-8"))["tools"]) == 20
-    assert "Wrote 20 tools (10 end mills, 10 drills)" in capsys.readouterr().out
+    cfg = _config_data()
+    endmills, drills = len(cfg["endmills"]["tools"]), len(cfg["drills"]["tools"])
+    assert len(json.loads(out.read_text(encoding="utf-8"))["tools"]) == endmills + drills
+    assert (f"Wrote {endmills + drills} tools ({endmills} end mills, {drills} drills)"
+            in capsys.readouterr().out)

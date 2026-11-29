@@ -12,19 +12,21 @@ from tool_assigner.scoring import assign_part
 
 
 # Feature ID = zero-based position in metadata.json's features list.
+DR9P3 = "DR-JB-D9p3"
+EM1 = "EM-SQ-D1-Z2-S"
 EM2_LONG = "EM-SQ-D2-Z4-L-SH6"
 EM6 = "EM-SQ-D6-Z4-S"
 EM8 = "EM-SQ-D8-Z4-S"
 
 EXPECTED = {
-    0: None,      # hole, 9.287: no drill within +/-0.05 (8.5 and 10 are the nearest)
-    1: None,      # hole, 9.292: same
+    0: DR9P3,     # hole, 9.287: 9.3 is within +/-0.05
+    1: DR9P3,     # hole, 9.292: same
     2: EM6,       # pocket, 9.747 wide: 8 mm would leave only 2 radial passes
     3: EM8,       # pocket, corner radius 4.507: 8 mm is 89% of it
     4: EM6,       # pocket, corner radius 3.923: 8 mm is too big
     5: EM6,       # pocket, corner radius 3.932: same
     6: EM8,       # slot, 10.075 wide: max 8.06
-    7: None,      # slot, 1.681 wide: every end mill is over 80% of the width
+    7: EM1,       # slot, 1.681 wide: max 1.34, so only the 1 mm fits
     8: EM8,       # slot, 11.22 wide
     9: EM2_LONG,  # slot, 2.927 wide: max 2.34, and the only 2 mm tool is long
 }
@@ -47,8 +49,8 @@ def test_example_assignments(report):
 
 
 def test_example_tools_used(report):
-    assert report["tools_used"] == [EM6, EM8, EM2_LONG]
-    assert report["counts"] == {"assigned": 7, "unmachinable": 3, "unsupported": 0}
+    assert report["tools_used"] == [DR9P3, EM6, EM8, EM1, EM2_LONG]
+    assert report["counts"] == {"assigned": 10, "unmachinable": 0, "unsupported": 0}
 
 
 def test_short_version_wins_over_long_at_the_same_size(report):
@@ -107,6 +109,6 @@ def test_cli_writes_outputs(tmp_path, capsys):
     ])
     assert code == 0
     data = json.loads((tmp_path / "assignments.json").read_text(encoding="utf-8"))
-    assert data["tools_used"] == [EM6, EM8, EM2_LONG]
+    assert data["tools_used"] == [DR9P3, EM6, EM8, EM1, EM2_LONG]
     assert (tmp_path / "summary.txt").read_text(encoding="utf-8").startswith("Tool assignment summary")
-    assert f"Tools used: {EM6}, {EM8}, {EM2_LONG}" in capsys.readouterr().out
+    assert f"Tools used: {DR9P3}, {EM6}, {EM8}, {EM1}, {EM2_LONG}" in capsys.readouterr().out
